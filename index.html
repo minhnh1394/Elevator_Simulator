@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Điều Khiển Thang Máy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .building-section {
+            display: flex;
+            gap: 20px;
+        }
+
+        .hallway {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 120px;
+        }
+
+        .hallway h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 16px;
+        }
+
+        .floor {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+
+        .floor-label {
+            font-weight: 700;
+            color: #495057;
+            min-width: 30px;
+        }
+
+        .floor-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .floor-button {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid #dee2e6;
+            background: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floor-button:hover {
+            transform: scale(1.1);
+        }
+
+        .floor-button.up {
+            color: #28a745;
+            border-color: #28a745;
+        }
+
+        .floor-button.up:hover,
+        .floor-button.up.active {
+            background: #28a745;
+            color: white;
+        }
+
+        .floor-button.down {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .floor-button.down:hover,
+        .floor-button.down.active {
+            background: #dc3545;
+            color: white;
+        }
+
+        .floor-button.active {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .elevators {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .elevator-shaft {
+            flex: 1;
+            background: #e9ecef;
+            border-radius: 10px;
+            position: relative;
+            min-height: 600px;
+            padding: 10px;
+        }
+
+        .elevator-title {
+            text-align: center;
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .shaft-container {
+            position: relative;
+            height: calc(100% - 30px);
+            background: linear-gradient(to bottom, #dee2e6 0%, #adb5bd 100%);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .elevator-car {
+            position: absolute;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: top 0.3s linear;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            padding: 5px;
+        }
+
+        .elevator-car.idle {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .elevator-car.moving {
+            animation: moving 1s infinite;
+        }
+
+        @keyframes moving {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(2px); }
+        }
+
+        .elevator-car.doors-open {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .elevator-info {
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .elevator-direction {
+            font-size: 18px;
+            margin: 2px 0;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+        }
+
+        .panel h3 {
+            margin-bottom: 12px;
+            color: #495057;
+            font-size: 16px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 8px;
+        }
+
+        .elevator-panels {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .elevator-panel {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+        }
+
+        .elevator-panel h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .panel-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .panel-button {
+            padding: 8px;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .panel-button:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .panel-button.active {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+
+        .panel-info {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .log-container {
+            max-height: 250px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .log-entry {
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            border-left: 3px solid #667eea;
+            background: #f8f9fa;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .log-entry.warning {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .log-entry.success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .requests-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .request-item {
+            padding: 8px;
+            margin-bottom: 6px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .request-item.pickup {
+            border-left: 3px solid #667eea;
+        }
+
+        .request-item.destination {
+            border-left: 3px solid #28a745;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏢 Hệ Thống Điều Khiển Thang Máy Đa Cabin</h1>
+            <p>Mô phỏng thuật toán điều khiển thông minh với ETP & Priority Scheduling</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Số tầng:</label>
+                <input type="number" id="numFloors" value="15" min="5" max="30">
+            </div>
+            <div class="control-group">
+                <label>Số cabin:</label>
+                <input type="number" id="numElevators" value="3" min="2" max="6">
+            </div>
+            <div class="control-group">
+                <label>Tốc độ:</label>
+                <select id="speed">
+                    <option value="0.5">Chậm (0.5x)</option>
+                    <option value="1" selected>Bình thường (1x)</option>
+                    <option value="2">Nhanh (2x)</option>
+                    <option value="5">Rất nhanh (5x)</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="app.initialize()">🔄 Khởi tạo lại</button>
+            <button class="btn-success" onclick="app.toggleSimulation()">▶️ Bắt đầu</button>
+            <button class="btn-danger" onclick="app.reset()">⏹️ Reset</button>
+        </div>
+
+        <div class="main-content">
+            <div class="building-section">
+                <div class="hallway">
+                    <h3>Hành Lang</h3>
+                    <div id="hallway"></div>
+                </div>
+                <div class="elevators" id="elevators"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="panel">
+                    <h3>📊 Thống Kê</h3>
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-value" id="statTime">0</div>
+                            <div class="stat-label">Thời gian (s)</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="statRequests">0</div>
+                            <div class="stat-label">Request đã xử lý</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="statWaiting">0</div>
+                            <div class="stat-label">Request chờ</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="statAvgWait">0</div>
+                            <div class="stat-label">Thời gian chờ TB</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>🎮 Bảng Điều Khiển</h3>
+                    <div id="controlPanels" class="elevator-panels"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>📋 Request Chờ Xử Lý</h3>
+                    <div id="requestsList" class="requests-list"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>📝 Log Sự Kiện</h3>
+                    <div id="eventLog" class="log-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CLASS REQUEST
+        // ============================================
+        class Request {
+            static nextId = 1;
+
+            constructor(floor, direction, isDestination = false, elevatorId = null) {
+                this.id = Request.nextId++;
+                this.floor = floor;
+                this.direction = direction; // 1 (up), -1 (down), 0 (destination)
+                this.isDestination = isDestination;
+                this.elevatorId = elevatorId;
+                this.timestamp = Date.now();
+                this.age = 0;
+            }
+
+            updateAge(currentTime) {
+                this.age = currentTime - this.timestamp;
+            }
+        }
+
+        // ============================================
+        // CLASS ELEVATOR
+        // ============================================
+        class Elevator {
+            constructor(id, numFloors) {
+                this.id = id;
+                this.currentFloor = 1;
+                this.direction = 0; // 1 = up, -1 = down, 0 = idle
+                this.state = 'idle'; // idle, moving, doors_open
+                this.targets = new Set();
+                this.capacity = 10;
+                this.load = 0;
+                this.speed = 1.0; // floors per second
+                this.doorTime = 2; // seconds
+                this.doorTimer = 0;
+                this.numFloors = numFloors;
+                this.moveProgress = 0; // 0 to 1 for smooth animation
+            }
+
+            addTarget(floor) {
+                if (floor >= 1 && floor <= this.numFloors && floor !== this.currentFloor) {
+                    this.targets.add(floor);
+                    return true;
+                }
+                return false;
+            }
+
+            removeTarget(floor) {
+                this.targets.delete(floor);
+            }
+
+            hasTargets() {
+                return this.targets.size > 0;
+            }
+
+            getNextTarget() {
+                if (!this.hasTargets()) return null;
+
+                const targetsArray = Array.from(this.targets).sort((a, b) => a - b);
+
+                if (this.direction === 1) {
+                    const upTargets = targetsArray.filter(f => f > this.currentFloor);
+                    if (upTargets.length > 0) return upTargets[0];
+                    return targetsArray[targetsArray.length - 1];
+                } else if (this.direction === -1) {
+                    const downTargets = targetsArray.filter(f => f < this.currentFloor);
+                    if (downTargets.length > 0) return downTargets[downTargets.length - 1];
+                    return targetsArray[0];
+                } else {
+                    const sorted = targetsArray.sort((a, b) => {
+                        return Math.abs(a - this.currentFloor) - Math.abs(b - this.currentFloor);
+                    });
+                    return sorted[0];
+                }
+            }
+
+            updateDirection() {
+                if (!this.hasTargets()) {
+                    this.direction = 0;
+                    return;
+                }
+
+                const nextTarget = this.getNextTarget();
+                if (nextTarget === null) {
+                    this.direction = 0;
+                } else if (nextTarget > this.currentFloor) {
+                    this.direction = 1;
+                } else if (nextTarget < this.currentFloor) {
+                    this.direction = -1;
+                }
+            }
+
+            tick(deltaTime) {
+                if (this.state === 'doors_open') {
+                    this.doorTimer -= deltaTime;
+                    if (this.doorTimer <= 0) {
+                        this.state = 'idle';
+                        this.doorTimer = 0;
+                        this.updateDirection();
+                    }
+                    return null;
+                }
+
+                if (this.state === 'moving') {
+                    this.moveProgress += this.speed * deltaTime;
+                    
+                    if (this.moveProgress >= 1.0) {
+                        this.currentFloor += this.direction;
+                        this.moveProgress = 0;
+                        
+                        if (this.targets.has(this.currentFloor)) {
+                            this.state = 'doors_open';
+                            this.doorTimer = this.doorTime;
+                            this.removeTarget(this.currentFloor);
+                            return { type: 'arrived', floor: this.currentFloor, elevatorId: this.id };
+                        }
+                    }
+                    return null;
+                }
+
+                if (this.state === 'idle') {
+                    if (this.hasTargets()) {
+                        this.updateDirection();
+                        if (this.direction !== 0) {
+                            this.state = 'moving';
+                            this.moveProgress = 0;
+                        }
+                    }
+                }
+
+                return null;
+            }
+
+            estimateTimeToFloor(targetFloor, targetDirection) {
+                if (this.state === 'doors_open') {
+                    return this.doorTimer + Math.abs(targetFloor - this.currentFloor) / this.speed;
+                }
+
+                let time = 0;
+                let tempFloor = this.currentFloor;
+                let tempDirection = this.direction;
+                let tempTargets = new Set(this.targets);
+
+                if (this.state === 'moving') {
+                    time += (1 - this.moveProgress) / this.speed;
+                    tempFloor += tempDirection;
+                }
+
+                while (tempTargets.size > 0) {
+                    const targetsArray = Array.from(tempTargets).sort((a, b) => a - b);
+                    let nextStop;
+
+                    if (tempDirection === 1) {
+                        const upTargets = targetsArray.filter(f => f >= tempFloor);
+                        nextStop = upTargets.length > 0 ? upTargets[0] : targetsArray[0];
+                    } else if (tempDirection === -1) {
+                        const downTargets = targetsArray.filter(f => f <= tempFloor);
+                        nextStop = downTargets.length > 0 ? downTargets[downTargets.length - 1] : targetsArray[targetsArray.length - 1];
+                    } else {
+                        nextStop = targetsArray.sort((a, b) => Math.abs(a - tempFloor) - Math.abs(b - tempFloor))[0];
+                    }
+
+                    time += Math.abs(nextStop - tempFloor) / this.speed + this.doorTime;
+                    tempTargets.delete(nextStop);
+                    tempFloor = nextStop;
+                    
+                    if (tempTargets.size > 0) {
+                        tempDirection = tempFloor < Math.max(...tempTargets) ? 1 : -1;
+                    }
+                }
+
+                time += Math.abs(targetFloor - tempFloor) / this.speed;
+
+                const directionPenalty = (tempDirection !== 0 && tempDirection !== targetDirection) ? 5 : 0;
+                return time + directionPenalty;
+            }
+        }
+
+        // ============================================
+        // CLASS SCHEDULER
+        // ============================================
+        class Scheduler {
+            constructor(elevators) {
+                this.elevators = elevators;
+                this.pickupRequests = [];
+                this.completedRequests = 0;
+                this.totalWaitTime = 0;
+                this.currentTime = 0;
+            }
+
+            addPickupRequest(floor, direction) {
+                const existing = this.pickupRequests.find(r => 
+                    r.floor === floor && r.direction === direction && !r.isDestination
+                );
+                if (existing) return false;
+
+                const request = new Request(floor, direction, false);
+                this.pickupRequests.push(request);
+                return request;
+            }
+
+            addDestinationRequest(elevatorId, floor) {
+                const elevator = this.elevators.find(e => e.id === elevatorId);
+                if (!elevator) return false;
+
+                return elevator.addTarget(floor);
+            }
+
+            assignRequests() {
+                if (this.pickupRequests.length === 0) return;
+
+                this.pickupRequests.forEach(req => req.updateAge(Date.now()));
+
+                this.pickupRequests.sort((a, b) => b.age - a.age);
+
+                const requestsToRemove = [];
+
+                for (const request of this.pickupRequests) {
+                    let bestElevator = null;
+                    let bestScore = Infinity;
+
+                    for (const elevator of this.elevators) {
+                        if (elevator.load >= elevator.capacity) continue;
+
+                        const etp = elevator.estimateTimeToFloor(request.floor, request.direction);
+                        const agePenalty = request.age / 1000 * -2;
+                        const score = etp + agePenalty;
+
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestElevator = elevator;
+                        }
+                    }
+
+                    if (bestElevator) {
+                        bestElevator.addTarget(request.floor);
+                        requestsToRemove.push(request);
+                        this.logEvent(`Gán Cabin ${bestElevator.id} đến tầng ${request.floor} (${request.direction === 1 ? 'UP' : 'DOWN'})`, 'success');
+                    }
+                }
+
+                this.pickupRequests = this.pickupRequests.filter(r => !requestsToRemove.includes(r));
+            }
+
+            tick(deltaTime) {
+                this.currentTime += deltaTime;
+
+                const events = [];
+                for (const elevator of this.elevators) {
+                    const event = elevator.tick(deltaTime);
+                    if (event) {
+                        events.push(event);
+                        if (event.type === 'arrived') {
+                            this.completedRequests++;
+                            this.logEvent(`Cabin ${event.elevatorId} đến tầng ${event.floor}`, 'success');
+                        }
+                    }
+                }
+
+                this.assignRequests();
+
+                return events;
+            }
+
+            logEvent(message, type = 'info') {
+                if (window.app) {
+                    window.app.addLog(message, type);
+                }
+            }
+
+            getStats() {
+                return {
+                    time: Math.floor(this.currentTime),
+                    completed: this.completedRequests,
+                    waiting: this.pickupRequests.length,
+                    avgWait: this.completedRequests > 0 ? 
+                        Math.floor(this.totalWaitTime / this.completedRequests) : 0
+                };
+            }
+        }
+
+        // ============================================
+        // APPLICATION CONTROLLER
+        // ============================================
+        class ElevatorApp {
+            constructor() {
+                this.numFloors = 15;
+                this.numElevators = 3;
+                this.elevators = [];
+                this.scheduler = null;
+                this.isRunning = false;
+                this.lastTime = 0;
+                this.animationId = null;
+                this.logs = [];
+                this.maxLogs = 50;
+                this.speedMultiplier = 1;
+                this.activeRequests = new Set();
+            }
+
+            initialize() {
+                this.stop();
+                this.numFloors = parseInt(document.getElementById('numFloors').value);
+                this.numElevators = parseInt(document.getElementById('numElevators').value);
+                this.speedMultiplier = parseFloat(document.getElementById('speed').value);
+
+                this.elevators = [];
+                for (let i = 1; i <= this.numElevators; i++) {
+                    this.elevators.push(new Elevator(i, this.numFloors));
+                }
+
+                this.scheduler = new Scheduler(this.elevators);
+                this.logs = [];
+                this.activeRequests.clear();
+
+                this.renderBuilding();
+                this.renderElevators();
+                this.renderControlPanels();
+                this.renderUI();
+
+                this.addLog('Hệ thống đã được khởi tạo', 'success');
+            }
+
+            toggleSimulation() {
+                if (this.isRunning) {
+                    this.stop();
+                } else {
+                    this.start();
+                }
+            }
+
+            start() {
+                if (!this.scheduler) {
+                    this.initialize();
+                }
+                this.isRunning = true;
+                this.lastTime = performance.now();
+                this.animate();
+                document.querySelector('.btn-success').textContent = '⏸️ Tạm dừng';
+                this.addLog('Mô phỏng bắt đầu', 'info');
+            }
+
+            stop() {
+                this.isRunning = false;
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                document.querySelector('.btn-success').textContent = '▶️ Bắt đầu';
+                this.addLog('Mô phỏng tạm dừng', 'warning');
+            }
+
+            reset() {
+                this.stop();
+                this.initialize();
+                this.addLog('Hệ thống đã được reset', 'warning');
+            }
+
+            animate() {
+                if (!this.isRunning) return;
+
+                const currentTime = performance.now();
+                const deltaTime = (currentTime - this.lastTime) / 1000 * this.speedMultiplier;
+                this.lastTime = currentTime;
+
+                this.scheduler.tick(deltaTime);
+                this.renderUI();
+
+                this.animationId = requestAnimationFrame(() => this.animate());
+            }
+
+            requestPickup(floor, direction) {
+                const key = `${floor}-${direction}`;
+                if (this.activeRequests.has(key)) return;
+
+                const request = this.scheduler.addPickupRequest(floor, direction);
+                if (request) {
+                    this.activeRequests.add(key);
+                    this.addLog(`Request mới: Tầng ${floor} (${direction === 1 ? 'UP' : 'DOWN'})`, 'info');
+                    this.renderUI();
+
+                    setTimeout(() => {
+                        this.activeRequests.delete(key);
+                        this.renderBuilding();
+                    }, 3000);
+                }
+            }
+
+            requestDestination(elevatorId, floor) {
+                const success = this.scheduler.addDestinationRequest(elevatorId, floor);
+                if (success) {
+                    this.addLog(`Cabin ${elevatorId}: Chọn tầng ${floor}`, 'info');
+                    this.renderUI();
+                }
+            }
+
+            addLog(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                this.logs.unshift({ message: `[${timestamp}] ${message}`, type });
+                if (this.logs.length > this.maxLogs) {
+                    this.logs.pop();
+                }
+            }
+
+            renderBuilding() {
+                const hallway = document.getElementById('hallway');
+                hallway.innerHTML = '';
+
+                for (let floor = this.numFloors; floor >= 1; floor--) {
+                    const floorDiv = document.createElement('div');
+                    floorDiv.className = 'floor';
+
+                    const label = document.createElement('div');
+                    label.className = 'floor-label';
+                    label.textContent = floor;
+
+                    const buttons = document.createElement('div');
+                    buttons.className = 'floor-buttons';
+
+                    if (floor < this.numFloors) {
+                        const upBtn = document.createElement('button');
+                        upBtn.className = 'floor-button up';
+                        upBtn.innerHTML = '▲';
+                        upBtn.onclick = () => this.requestPickup(floor, 1);
+                        if (this.activeRequests.has(`${floor}-1`)) {
+                            upBtn.classList.add('active');
+                        }
+                        buttons.appendChild(upBtn);
+                    }
+
+                    if (floor > 1) {
+                        const downBtn = document.createElement('button');
+                        downBtn.className = 'floor-button down';
+                        downBtn.innerHTML = '▼';
+                        downBtn.onclick = () => this.requestPickup(floor, -1);
+                        if (this.activeRequests.has(`${floor}--1`)) {
+                            downBtn.classList.add('active');
+                        }
+                        buttons.appendChild(downBtn);
+                    }
+
+                    floorDiv.appendChild(label);
+                    floorDiv.appendChild(buttons);
+                    hallway.appendChild(floorDiv);
+                }
+            }
+
+            renderElevators() {
+                const container = document.getElementById('elevators');
+                container.innerHTML = '';
+
+                this.elevators.forEach(elevator => {
+                    const shaft = document.createElement('div');
+                    shaft.className = 'elevator-shaft';
+
+                    const title = document.createElement('div');
+                    title.className = 'elevator-title';
+                    title.textContent = `Cabin ${elevator.id}`;
+
+                    const shaftContainer = document.createElement('div');
+                    shaftContainer.className = 'shaft-container';
+                    shaftContainer.id = `shaft-${elevator.id}`;
+
+                    const car = document.createElement('div');
+                    car.className = `elevator-car ${elevator.state}`;
+                    car.id = `car-${elevator.id}`;
+
+                    shaftContainer.appendChild(car);
+                    shaft.appendChild(title);
+                    shaft.appendChild(shaftContainer);
+                    container.appendChild(shaft);
+                });
+            }
+
+            renderControlPanels() {
+                const container = document.getElementById('controlPanels');
+                container.innerHTML = '';
+
+                this.elevators.forEach(elevator => {
+                    const panel = document.createElement('div');
+                    panel.className = 'elevator-panel';
+
+                    const title = document.createElement('h4');
+                    title.textContent = `Cabin ${elevator.id}`;
+
+                    const buttons = document.createElement('div');
+                    buttons.className = 'panel-buttons';
+
+                    for (let floor = 1; floor <= this.numFloors; floor++) {
+                        const btn = document.createElement('button');
+                        btn.className = 'panel-button';
+                        btn.textContent = floor;
+                        btn.onclick = () => this.requestDestination(elevator.id, floor);
+                        btn.id = `panel-${elevator.id}-${floor}`;
+                        buttons.appendChild(btn);
+                    }
+
+                    const info = document.createElement('div');
+                    info.className = 'panel-info';
+                    info.id = `panel-info-${elevator.id}`;
+
+                    panel.appendChild(title);
+                    panel.appendChild(buttons);
+                    panel.appendChild(info);
+                    container.appendChild(panel);
+                });
+            }
+
+            renderUI() {
+                this.elevators.forEach(elevator => {
+                    const car = document.getElementById(`car-${elevator.id}`);
+                    if (!car) return;
+
+                    const shaftHeight = car.parentElement.clientHeight;
+                    const carHeight = 60;
+                    const floorHeight = (shaftHeight - carHeight) / (this.numFloors - 1);
+                    
+                    const position = (this.numFloors - elevator.currentFloor - elevator.moveProgress * elevator.direction) * floorHeight;
+                    car.style.top = `${position}px`;
+
+                    car.className = `elevator-car ${elevator.state}`;
+
+                    const directionSymbol = elevator.direction === 1 ? '▲' : 
+                                          elevator.direction === -1 ? '▼' : '●';
+                    const stateText = elevator.state === 'idle' ? 'Chờ' :
+                                     elevator.state === 'moving' ? 'Đang di chuyển' :
+                                     'Mở cửa';
+
+                    car.innerHTML = `
+                        <div class="elevator-info">Tầng ${elevator.currentFloor}</div>
+                        <div class="elevator-direction">${directionSymbol}</div>
+                        <div class="elevator-info">${stateText}</div>
+                    `;
+
+                    const panelInfo = document.getElementById(`panel-info-${elevator.id}`);
+                    if (panelInfo) {
+                        const targets = Array.from(elevator.targets).sort((a, b) => a - b).join(', ');
+                        panelInfo.innerHTML = `
+                            Targets: ${targets || 'Không có'}<br>
+                            Tải: ${elevator.load}/${elevator.capacity}
+                        `;
+                    }
+
+                    for (let floor = 1; floor <= this.numFloors; floor++) {
+                        const btn = document.getElementById(`panel-${elevator.id}-${floor}`);
+                        if (btn) {
+                            if (elevator.targets.has(floor)) {
+                                btn.classList.add('active');
+                            } else {
+                                btn.classList.remove('active');
+                            }
+                        }
+                    }
+                });
+
+                const stats = this.scheduler.getStats();
+                document.getElementById('statTime').textContent = stats.time;
+                document.getElementById('statRequests').textContent = stats.completed;
+                document.getElementById('statWaiting').textContent = stats.waiting;
+                document.getElementById('statAvgWait').textContent = stats.avgWait;
+
+                const requestsList = document.getElementById('requestsList');
+                requestsList.innerHTML = '';
+                this.scheduler.pickupRequests.forEach(req => {
+                    const item = document.createElement('div');
+                    item.className = 'request-item pickup';
+                    item.innerHTML = `
+                        <span>Tầng ${req.floor} ${req.direction === 1 ? '▲' : '▼'}</span>
+                        <span>${Math.floor(req.age / 1000)}s</span>
+                    `;
+                    requestsList.appendChild(item);
+                });
+
+                if (this.scheduler.pickupRequests.length === 0) {
+                    requestsList.innerHTML = '<div style="text-align:center;color:#6c757d;padding:20px;">Không có request</div>';
+                }
+
+                const logContainer = document.getElementById('eventLog');
+                logContainer.innerHTML = '';
+                this.logs.forEach(log => {
+                    const entry = document.createElement('div');
+                    entry.className = `log-entry ${log.type}`;
+                    entry.textContent = log.message;
+                    logContainer.appendChild(entry);
+                });
+            }
+        }
+
+        // ============================================
+        // INITIALIZE APPLICATION
+        // ============================================
+        const app = new ElevatorApp();
+        window.app = app;
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            app.initialize();
+        });
+    </script>
+</body>
+</html>
